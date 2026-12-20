@@ -5,6 +5,8 @@ public releases.
 
 ## Unreleased
 
+## 0.31.1 - 2026-12-20
+
 ### Added
 
 - **Air base profiles read by hand**: Solenzara (LFKS), Orange (LFMO) and Villacoublay (LFPV) get their reporting points,
