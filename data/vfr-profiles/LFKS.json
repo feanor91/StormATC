@@ -1,8 +1,7 @@
 {
   "$comment": [
-    "EXTRACTED AUTOMATICALLY from the SIA eAIP page AD 2 LFKS (AIP France, valid from 2026-08-06), not read by hand.",
-    "This is a military air base (CAM regimes). Only what the page prints as text is recorded: position, elevation,",
-    "magnetic variation, runways and the VHF frequencies. Circuit rules and reporting points are NOT extracted.",
+    "Read by hand from the AD 2 LFKS visual approach chart set (chart pack supplied with a FranceVFR scenery, (c) SIA / DIRCAM, not redistributed).",
+    "This is a military air base (CAM regimes). Position, elevation, variation, runways and VHF frequencies come from the first automatic extraction.",
     "MSFS exposes only VHF radios: the UHF frequencies of the base are not usable and are not listed.",
     "Flight simulation only: never use for real navigation."
   ],
@@ -10,8 +9,8 @@
   "name": "Solenzara",
   "source": {
     "publication": "AIP France AD 2 LFKS",
-    "chartDate": "2026-08-06",
-    "extraction": "automatic"
+    "chartDate": "2026-01-22",
+    "extraction": "manual, read from the chart (drawing and text pages)"
   },
   "referencePosition": {
     "latitude": 41.92639,
@@ -23,7 +22,8 @@
     "regimes": [
       "CAM V",
       "CAM I"
-    ]
+    ],
+    "nightVfrApproved": false
   },
   "frequencies": {
     "app": [
@@ -75,6 +75,54 @@
     }
   ],
   "notes": [
+    "Military aerodrome closed to public traffic and to aircraft without radio; PPR from OPS is mandatory, and the PPR number must be in field 18 of the flight plan.",
+    "Whatever the runway in use, the circuit is flown on the sea side.",
+    "Overflight of the aerodrome is prohibited H24 below 1000 ft above the ground.",
+    "On departure, whatever the runway, do not exceed 1000 ft QFE before the end of the strip.",
+    "Fighter departure: cancel the afterburner as early as possible, turn onto heading 090 and level at 1000 ft QFE by day in visual conditions, or climb to 2500 ft QFE by night or in cloud, and contact approach.",
+    "Night VFR is not approved.",
+    "Restricted area LF-R 325 must not be entered when active.",
     "The base also publishes 13 UHF frequencies that MSFS cannot tune."
-  ]
+  ],
+  "circuit": {
+    "sideOfRunways": "east, on the sea side",
+    "sideBearingDegrees": 90
+  },
+  "reportingPoints": [
+    {
+      "name": "AS",
+      "spoken": {
+        "fr": "Alpha Sierra",
+        "en": "Alpha Sierra"
+      },
+      "latitude": 41.71389,
+      "longitude": 9.40694,
+      "location": "Tour de Fautea"
+    },
+    {
+      "name": "AW",
+      "spoken": {
+        "fr": "Alpha Whisky",
+        "en": "Alpha Whiskey"
+      },
+      "latitude": 42.05583,
+      "longitude": 9.38417,
+      "location": "Travers ouest du terrain de Ghisonaccia"
+    }
+  ],
+  "fr": {
+    "notes": [
+      "Terrain militaire fermé à la circulation aérienne publique et aux aéronefs sans radio ; PPR obligatoire auprès des OPS, numéro à porter en case 18 du plan de vol.",
+      "Quelle que soit la piste en service, le circuit est effectué côté mer.",
+      "Survol du terrain interdit H24 au-dessous de 1000 ft ASFC.",
+      "Au départ, quelle que soit la piste, ne pas dépasser 1000 ft QFE avant la fin de bande.",
+      "Départ des avions de chasse : couper la PC au plus tôt, virer au cap 090 et stabiliser à 1000 ft QFE de jour en VMC, ou monter vers 2500 ft QFE de nuit ou en IMC, et contacter l'approche.",
+      "VFR de nuit non agréé.",
+      "Pénétration de la zone LF-R 325 interdite lorsqu'elle est active.",
+      "La base publie aussi des fréquences UHF que MSFS ne peut pas régler."
+    ],
+    "circuit": {
+      "sideOfRunways": "est, côté mer"
+    }
+  }
 }

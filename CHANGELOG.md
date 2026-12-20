@@ -5,6 +5,12 @@ public releases.
 
 ## Unreleased
 
+### Added
+
+- **Air base profiles read by hand**: Solenzara (LFKS), Orange (LFMO) and Villacoublay (LFPV) get their reporting points,
+  circuit and local rules from their visual approach charts; Avord (LFOA), Nancy-Ochey (LFSO) and Luxeuil (LFSX) get the
+  local rules of their AD 2 pages.
+
 ## 0.31.0 - 2026-11-07
 
 ### Added

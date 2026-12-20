@@ -1,8 +1,7 @@
 {
   "$comment": [
-    "EXTRACTED AUTOMATICALLY from the SIA eAIP page AD 2 LFPV (AIP France, valid from 2026-08-06), not read by hand.",
-    "This is a military air base (CAM regimes). Only what the page prints as text is recorded: position, elevation,",
-    "magnetic variation, runways and the VHF frequencies. Circuit rules and reporting points are NOT extracted.",
+    "Read by hand from the AD 3 LFPV visual approach chart set (chart pack supplied with a FranceVFR scenery, (c) SIA / DIRCAM, not redistributed).",
+    "This is a military air base (CAM regimes). Position, elevation, variation, runways and VHF frequencies come from the first automatic extraction.",
     "MSFS exposes only VHF radios: the UHF frequencies of the base are not usable and are not listed.",
     "Flight simulation only: never use for real navigation."
   ],
@@ -10,8 +9,8 @@
   "name": "Vélizy-Villacoublay",
   "source": {
     "publication": "AIP France AD 2 LFPV",
-    "chartDate": "2026-08-06",
-    "extraction": "automatic"
+    "chartDate": "2024-02-22",
+    "extraction": "manual, read from the chart (drawing and text pages)"
   },
   "referencePosition": {
     "latitude": 48.77417,
@@ -65,6 +64,91 @@
     }
   ],
   "notes": [
+    "VFR routes are compulsory within the Paris CTR; maximum indicated airspeed 200 kt. Helicopter routes are on the 1:100 000 chart.",
+    "Overflight of the aerodrome is prohibited H24 below 1000 ft above the ground.",
+    "Helicopters report on the radio one minute before the north (WH3) or south (WH5) points, and cross the line of runway 09/27 only with a Tower clearance.",
+    "The aerodrome is closed on the first Thursday of each month from 0600 to 0800 UTC (0500 to 0700 in summer) for maintenance.",
+    "When Villacoublay closes (announced on the automatic message), WH3, WH4 and WH5 cannot be used and the airspace is handled by Orly approach.",
+    "Special VFR for helicopters: visibility 800 m, ceiling 600 ft.",
     "The base also publishes 10 UHF frequencies that MSFS cannot tune."
-  ]
+  ],
+  "reportingPoints": [
+    {
+      "name": "IH2",
+      "spoken": {
+        "fr": "India Hôtel Deux",
+        "en": "India Hotel Two"
+      },
+      "latitude": 48.82833,
+      "longitude": 2.22694,
+      "location": "Pont de Sèvres",
+      "purpose": "Hélicoptères"
+    },
+    {
+      "name": "WH1",
+      "spoken": {
+        "fr": "Whisky Hôtel Un",
+        "en": "Whiskey Hotel One"
+      },
+      "latitude": 48.79194,
+      "longitude": 2.09722,
+      "location": "Travers gare de triage RN286, Versailles marchandises",
+      "purpose": "Hélicoptères"
+    },
+    {
+      "name": "WH2",
+      "spoken": {
+        "fr": "Whisky Hôtel Deux",
+        "en": "Whiskey Hotel Two"
+      },
+      "latitude": 48.78556,
+      "longitude": 2.15389,
+      "location": "Échangeur du pont Colbert sur A86, Versailles Sud",
+      "purpose": "Hélicoptères"
+    },
+    {
+      "name": "WH3",
+      "spoken": {
+        "fr": "Whisky Hôtel Trois",
+        "en": "Whiskey Hotel Three"
+      },
+      "latitude": 48.8,
+      "longitude": 2.21583,
+      "location": "Carrefour de la patte d'Oie sur RN118",
+      "purpose": "Hélicoptères : contact radio une minute avant par le nord"
+    },
+    {
+      "name": "WH4",
+      "spoken": {
+        "fr": "Whisky Hôtel Quatre",
+        "en": "Whiskey Hotel Four"
+      },
+      "latitude": 48.74667,
+      "longitude": 2.19639,
+      "location": "Station-service Favreuse",
+      "purpose": "Hélicoptères"
+    },
+    {
+      "name": "WH5",
+      "spoken": {
+        "fr": "Whisky Hôtel Cinq",
+        "en": "Whiskey Hotel Five"
+      },
+      "latitude": 48.73056,
+      "longitude": 2.16333,
+      "location": "Christ de Saclay",
+      "purpose": "Hélicoptères : contact radio une minute avant par le sud"
+    }
+  ],
+  "fr": {
+    "notes": [
+      "Itinéraires VFR obligatoires dans la CTR de Paris ; vitesse indiquée maximale 200 kt. Itinéraires hélicoptères sur la carte au 1/100 000.",
+      "Survol du terrain interdit H24 au-dessous de 1000 ft ASFC.",
+      "Les hélicoptères contactent une minute avant les points nord (WH3) ou sud (WH5) et ne traversent l'axe de piste 09/27 que sur clairance de la Tour.",
+      "Terrain interdit le premier jeudi de chaque mois de 0600 à 0800 (été : une heure plus tôt) pour maintenance de la plateforme.",
+      "À la fermeture de Villacoublay (annoncée par le message automatique), WH3, WH4 et WH5 sont inutilisables et l'espace est géré par Orly Approche.",
+      "VFR spécial hélicoptères : visibilité 800 m, plafond 600 ft.",
+      "La base publie aussi des fréquences UHF que MSFS ne peut pas régler."
+    ]
+  }
 }

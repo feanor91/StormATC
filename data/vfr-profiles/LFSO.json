@@ -1,8 +1,7 @@
 {
   "$comment": [
-    "EXTRACTED AUTOMATICALLY from the SIA eAIP page AD 2 LFSO (AIP France, valid from 2026-08-06), not read by hand.",
-    "This is a military air base (CAM regimes). Only what the page prints as text is recorded: position, elevation,",
-    "magnetic variation, runways and the VHF frequencies. Circuit rules and reporting points are NOT extracted.",
+    "Read by hand from the AD 2 LFSO pages (AD 2.20 to 2.22) (chart pack supplied with a FranceVFR scenery, (c) SIA / DIRCAM, not redistributed).",
+    "This is a military air base (CAM regimes). Position, elevation, variation, runways and VHF frequencies come from the first automatic extraction.",
     "MSFS exposes only VHF radios: the UHF frequencies of the base are not usable and are not listed.",
     "Flight simulation only: never use for real navigation."
   ],
@@ -11,7 +10,7 @@
   "source": {
     "publication": "AIP France AD 2 LFSO",
     "chartDate": "2026-08-06",
-    "extraction": "automatic"
+    "extraction": "automatic, local rules added by hand from AD 2"
   },
   "referencePosition": {
     "latitude": 48.58306,
@@ -69,6 +68,17 @@
     }
   ],
   "notes": [
+    "Special VFR weather minima: visibility 1500 m and ceiling 300 m for aeroplanes, 800 m and 300 m for helicopters.",
+    "Special CAM V: visibility 3700 m or 30 seconds of flight, ceiling 700 ft.",
+    "When the flight director orders it, jet visual circuits are raised by 1000 ft.",
     "The base also publishes 11 UHF frequencies that MSFS cannot tune."
-  ]
+  ],
+  "fr": {
+    "notes": [
+      "Minima météo du VFR spécial : visibilité 1500 m et plafond 300 m pour les avions, 800 m et 300 m pour les hélicoptères.",
+      "CAM V spécial : visibilité 3700 m ou 30 secondes de vol, plafond 700 ft.",
+      "Sur ordre du directeur des vols, les circuits à vue réacteurs sont relevés de 1000 ft.",
+      "La base publie aussi des fréquences UHF que MSFS ne peut pas régler."
+    ]
+  }
 }

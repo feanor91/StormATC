@@ -1,8 +1,7 @@
 {
   "$comment": [
-    "EXTRACTED AUTOMATICALLY from the SIA eAIP page AD 2 LFOA (AIP France, valid from 2026-08-06), not read by hand.",
-    "This is a military air base (CAM regimes). Only what the page prints as text is recorded: position, elevation,",
-    "magnetic variation, runways and the VHF frequencies. Circuit rules and reporting points are NOT extracted.",
+    "Read by hand from the AD 2 LFOA pages (AD 2.20 to 2.22) (chart pack supplied with a FranceVFR scenery, (c) SIA / DIRCAM, not redistributed).",
+    "This is a military air base (CAM regimes). Position, elevation, variation, runways and VHF frequencies come from the first automatic extraction.",
     "MSFS exposes only VHF radios: the UHF frequencies of the base are not usable and are not listed.",
     "Flight simulation only: never use for real navigation."
   ],
@@ -11,7 +10,7 @@
   "source": {
     "publication": "AIP France AD 2 LFOA",
     "chartDate": "2026-08-06",
-    "extraction": "automatic"
+    "extraction": "automatic, local rules added by hand from AD 2"
   },
   "referencePosition": {
     "latitude": 47.05694,
@@ -23,7 +22,8 @@
     "regimes": [
       "CAM V",
       "CAM I"
-    ]
+    ],
+    "nightVfrApproved": true
   },
   "frequencies": {
     "app": [
@@ -81,6 +81,15 @@
     }
   ],
   "notes": [
+    "Closed to public air traffic and to aircraft without radio; civil traffic needs prior permission with 72 hours notice.",
+    "The aerodrome lies inside the LF-P 40 prohibited area. Night VFR is approved.",
     "The base also publishes 21 UHF frequencies that MSFS cannot tune."
-  ]
+  ],
+  "fr": {
+    "notes": [
+      "Fermé à la circulation aérienne publique et aux aéronefs sans radio ; trafic civil soumis à accord préalable avec 72 h de préavis.",
+      "Le terrain est situé dans la zone interdite LF-P 40. VFR de nuit agréé.",
+      "La base publie aussi des fréquences UHF que MSFS ne peut pas régler."
+    ]
+  }
 }

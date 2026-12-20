@@ -1,8 +1,7 @@
 {
   "$comment": [
-    "EXTRACTED AUTOMATICALLY from the SIA eAIP page AD 2 LFMO (AIP France, valid from 2026-10-01), not read by hand.",
-    "This is a military air base (CAM regimes). Only what the page prints as text is recorded: position, elevation,",
-    "magnetic variation, runways and the VHF frequencies. Circuit rules and reporting points are NOT extracted.",
+    "Read by hand from the AD 2 LFMO visual approach chart set (chart pack supplied with a FranceVFR scenery, (c) SIA / DIRCAM, not redistributed).",
+    "This is a military air base (CAM regimes). Position, elevation, variation, runways and VHF frequencies come from the first automatic extraction.",
     "MSFS exposes only VHF radios: the UHF frequencies of the base are not usable and are not listed.",
     "Flight simulation only: never use for real navigation."
   ],
@@ -10,8 +9,8 @@
   "name": "Orange Caritat",
   "source": {
     "publication": "AIP France AD 2 LFMO",
-    "chartDate": "2026-10-01",
-    "extraction": "automatic"
+    "chartDate": "2025-11-27",
+    "extraction": "manual, read from the chart (drawing and text pages)"
   },
   "referencePosition": {
     "latitude": 44.14,
@@ -23,7 +22,8 @@
     "regimes": [
       "CAM V",
       "CAM I"
-    ]
+    ],
+    "nightVfrApproved": true
   },
   "frequencies": {
     "app": [
@@ -67,6 +67,97 @@
     }
   ],
   "notes": [
+    "State aerodrome: closed to public traffic and to aircraft without radio; landing needs PPR from the military OPS, 24 hours ahead during ATS hours, 5 days otherwise.",
+    "Overflight of the aerodrome is prohibited H24 below 1000 ft above the ground.",
+    "Radio contact with Orange approach is compulsory to transit R 55 and the Orange CTR; the Patrouille de France training area (R 55 A and R 55 AE) must be flown around.",
+    "Runway 32 without CTR: depart straight ahead to 2000 ft QFE (2200 ft QNH), then leave in any direction. Arrive descending to 1500 ft QFE before the lateral limits of the CTR: from the west through Pont-Saint-Esprit to a left-hand downwind 32; from the east through Carpentras, then overhead the ORG TACAN, avoiding the Avignon CTR, to a left-hand downwind 32.",
+    "Runway 14: depart avoiding the Avignon CTR, or turn directly onto a left-hand downwind 32 passing 500 ft, climbing to 2000 ft QFE (2200 ft QNH). Arrive descending to 1500 ft QFE before the CTR limits: from the west through Pont-Saint-Esprit, straight-in final 14; from the east through Carpentras to a left-hand downwind 14.",
+    "Touch-and-go is prohibited for aircraft with a wingspan over 25 m.",
+    "Night VFR is approved.",
     "The base also publishes 10 UHF frequencies that MSFS cannot tune."
-  ]
+  ],
+  "reportingPoints": [
+    {
+      "name": "E",
+      "spoken": {
+        "fr": "Écho",
+        "en": "Echo"
+      },
+      "latitude": 44.17944,
+      "longitude": 4.91889,
+      "location": "Plan de Dieu"
+    },
+    {
+      "name": "NE",
+      "spoken": {
+        "fr": "Novembre Écho",
+        "en": "November Echo"
+      },
+      "latitude": 44.28833,
+      "longitude": 4.92583,
+      "location": "Tulette"
+    },
+    {
+      "name": "NW",
+      "spoken": {
+        "fr": "Novembre Whisky",
+        "en": "November Whiskey"
+      },
+      "latitude": 44.37833,
+      "longitude": 4.62639,
+      "location": "Bourg-Saint-Andéol"
+    },
+    {
+      "name": "SE",
+      "spoken": {
+        "fr": "Sierra Écho",
+        "en": "Sierra Echo"
+      },
+      "latitude": 44.06056,
+      "longitude": 5.0375,
+      "location": "Carpentras"
+    },
+    {
+      "name": "SW",
+      "spoken": {
+        "fr": "Sierra Whisky",
+        "en": "Sierra Whiskey"
+      },
+      "latitude": 44.07167,
+      "longitude": 4.78222,
+      "location": "Roquemaure"
+    },
+    {
+      "name": "WA",
+      "spoken": {
+        "fr": "Whisky Alpha",
+        "en": "Whiskey Alpha"
+      },
+      "latitude": 44.09806,
+      "longitude": 4.75528,
+      "location": "Caderousse"
+    },
+    {
+      "name": "WB",
+      "spoken": {
+        "fr": "Whisky Bravo",
+        "en": "Whiskey Bravo"
+      },
+      "latitude": 44.24944,
+      "longitude": 4.71028,
+      "location": "Mondragon"
+    }
+  ],
+  "fr": {
+    "notes": [
+      "Terrain d'État fermé à la circulation aérienne publique et aux aéronefs sans radio ; atterrissage sur PPR des OPS militaires, préavis de 24 h pendant les horaires ATS, 5 jours sinon.",
+      "Survol du terrain interdit H24 au-dessous de 1000 ft ASFC.",
+      "Contact radio obligatoire avec Orange Approche pour transiter dans la R 55 et la CTR d'Orange ; contournement obligatoire du secteur d'entraînement de la Patrouille de France (R 55 A et R 55 AE).",
+      "Piste 32 sans CTR : départ dans l'axe jusqu'à 2000 ft QFE (2200 ft QNH) puis poursuite omnidirectionnelle. Arrivée en descendant à 1500 ft QFE avant les limites latérales de la CTR : par l'ouest via Pont-Saint-Esprit directement en vent arrière main gauche 32 ; par l'est via Carpentras puis à la verticale du TACAN ORG, en évitant la CTR d'Avignon, pour rejoindre la vent arrière main gauche 32.",
+      "Piste 14 : départ en évitant la CTR d'Avignon, ou directement en vent arrière main gauche 32 en passant 500 ft, en montée vers 2000 ft QFE (2200 ft QNH). Arrivée en descendant à 1500 ft QFE avant les limites de la CTR : par l'ouest via Pont-Saint-Esprit en longue finale 14 ; par l'est via Carpentras en vent arrière main gauche 14.",
+      "Toucher-décoller interdit aux aéronefs de plus de 25 m d'envergure.",
+      "VFR de nuit agréé.",
+      "La base publie aussi des fréquences UHF que MSFS ne peut pas régler."
+    ]
+  }
 }
