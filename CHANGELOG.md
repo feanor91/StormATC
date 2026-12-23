@@ -5,6 +5,8 @@ public releases.
 
 ## Unreleased
 
+## 0.32.0 - 2026-12-23
+
 ### Added
 
 - **Radio auto-tune**: a switch at the bottom of the in-simulator panel (every tab) makes StormATC tune COM1 to each new
