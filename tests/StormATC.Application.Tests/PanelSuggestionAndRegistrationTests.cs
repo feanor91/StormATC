@@ -42,6 +42,21 @@ public class PanelSuggestionAndRegistrationTests
     }
 
     [Fact]
+    public void The_radio_switch_is_in_the_state_only_when_the_service_reports_it()
+    {
+        AtcSession session = SessionWithPlan();
+
+        Assert.Null(ToolbarPanelStateBuilder.Build(session).Radio);
+
+        ToolbarPanelRadio on = ToolbarPanelStateBuilder.Build(session, autoTune: true).Radio!;
+        Assert.True(on.AutoTune);
+        Assert.Equal("Radio auto", on.Title);
+
+        Assert.False(ToolbarPanelStateBuilder.Build(session, autoTune: false).Radio!.AutoTune);
+        Assert.Equal("Auto-tune radio", ToolbarPanelStateBuilder.Build(SessionWithPlan(PhraseologyLanguage.English), autoTune: true).Radio!.Title);
+    }
+
+    [Fact]
     public void The_suggestion_heading_follows_the_radio_language()
     {
         ToolbarPanelSuggestion english = ToolbarPanelStateBuilder

@@ -5,6 +5,12 @@ public releases.
 
 ## Unreleased
 
+### Added
+
+- **Radio auto-tune**: a switch at the bottom of the in-simulator panel (every tab) makes StormATC tune COM1 to each new
+  controller as the hand-off happens (Ground, Tower, Departure…). The choice is remembered (`ToolbarPanelOptions.AutoTuneRadio`,
+  on by default). It acts only when the controller changes, and leaves the radio alone when it already is on the frequency.
+
 ## 0.31.1 - 2026-12-20
 
 ### Added

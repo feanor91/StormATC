@@ -35,6 +35,9 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
     /// <summary>The address the panel posts the simulator's flight plan routes to.</summary>
     public const string FlightPlanPath = "/api/flightplan";
 
+    /// <summary>Turns the radio auto-tune on or off: <c>POST</c> with <c>on</c> or <c>off</c> as the body.</summary>
+    public const string AutoTunePath = "/api/radio/autotune";
+
     /// <summary>The address of the chart list, and of the pages of each chart under it.</summary>
     public const string ChartsPath = "/api/charts";
 
@@ -68,6 +71,7 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
     private readonly ILogger<ToolbarPanelServer> _logger;
     private readonly string _panelDirectory;
     private readonly IVoiceRejection? _voices;
+    private readonly IRadioAutoTune? _autoTune;
     private readonly ISimRouteReceiver? _routes;
     private readonly IVacChartLibrary? _charts;
     private readonly IMapService? _map;
@@ -84,6 +88,7 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
     /// <param name="routes">Receives the flight plans the panel reads in the simulator; null when unused.</param>
     /// <param name="charts">The charts the pilot put in the charts folder; null when the panel shows none.</param>
     /// <param name="map">The map of the map tab (flight plan, aircraft, airspaces, tiles); null when the panel has none.</param>
+    /// <param name="autoTune">The radio auto-tune switch; null when the panel has none.</param>
     public ToolbarPanelServer(
         IToolbarPanelStateSource state,
         IOptions<ToolbarPanelOptions> options,
@@ -92,8 +97,10 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
         IVoiceRejection? voices = null,
         ISimRouteReceiver? routes = null,
         IVacChartLibrary? charts = null,
-        IMapService? map = null)
+        IMapService? map = null,
+        IRadioAutoTune? autoTune = null)
     {
+        _autoTune = autoTune;
         _map = map;
         _charts = charts;
         _voices = voices;
@@ -241,6 +248,12 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
             if (method == "POST" && path == RejectVoicePath)
             {
                 await RejectVoiceAsync(context, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+
+            if (method == "POST" && path == AutoTunePath)
+            {
+                await SetAutoTuneAsync(context, cancellationToken).ConfigureAwait(false);
                 return;
             }
 
@@ -451,6 +464,52 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
 
     private static bool TryDegrees(string? text, out double value) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
+
+    /// <summary>The panel's radio switch: <c>on</c> or <c>off</c> in the body, answered with the state now.</summary>
+    private async Task SetAutoTuneAsync(HttpListenerContext context, CancellationToken cancellationToken)
+    {
+        HttpListenerResponse response = context.Response;
+
+        if (!IsFromThePanel(context.Request))
+        {
+            LogRefused(context.Request);
+            response.StatusCode = (int)HttpStatusCode.Forbidden;
+            return;
+        }
+
+        if (_autoTune is null || context.Request.ContentLength64 > 16)
+        {
+            response.StatusCode = (int)HttpStatusCode.NotFound;
+            return;
+        }
+
+        string body;
+        using (var reader = new StreamReader(context.Request.InputStream, System.Text.Encoding.UTF8))
+        {
+            body = (await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false)).Trim();
+        }
+
+        if (body is not ("on" or "off"))
+        {
+            response.StatusCode = (int)HttpStatusCode.BadRequest;
+            return;
+        }
+
+        try
+        {
+            await _autoTune.SetEnabledAsync(body == "on", cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            _logger.LogWarning(ex, "The radio auto-tune choice could not be saved.");
+        }
+
+        await WriteAsync(
+            response,
+            "application/json; charset=utf-8",
+            JsonSerializer.SerializeToUtf8Bytes(new { autoTune = _autoTune.Enabled }, Json),
+            cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>The one change the panel may ask for: set the last controller voice aside.</summary>
     private async Task RejectVoiceAsync(HttpListenerContext context, CancellationToken cancellationToken)

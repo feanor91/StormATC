@@ -140,6 +140,14 @@ var StormAtcPanel = (function () {
         voiceBar.appendChild(rejectButton);
         voiceBar.appendChild(voiceMessage);
 
+        // The radio auto-tune switch: shown on every tab, since the pilot flips it while flying.
+        var radioBar = el('div', 'sa-radiobar');
+        var radioButton = el('button', 'sa-radiobtn');
+        var radioSwitching = false;
+        radioButton.setAttribute('type', 'button');
+        radioBar.appendChild(radioButton);
+        radioBar.style.display = 'none';
+
         // What the panel is doing about the flight plan, so the pilot can see in the cockpit
         // whether the plan reached StormATC.
         var bridgeLine = el('div', 'sa-bridge');
@@ -153,6 +161,7 @@ var StormAtcPanel = (function () {
         root.appendChild(body);
         root.appendChild(suggestBar);
         root.appendChild(voiceBar);
+        root.appendChild(radioBar);
         root.appendChild(bridgeLine);
 
         // Inside the simulator's window the root gets no height from its parents, and the content
@@ -1613,6 +1622,42 @@ var StormAtcPanel = (function () {
             militaryPane.scrollTop = readingAt;
         }
 
+        function renderRadio(state) {
+            var radio = state && state.radio;
+            if (!radio) { radioBar.style.display = 'none'; return; }
+            radioBar.style.display = 'block';
+            radioButton.textContent = radio.title + ' : ' + (radio.autoTune ? radio.on : radio.off);
+            radioButton.className = 'sa-radiobtn' + (radio.autoTune ? ' sa-on' : '');
+            radioButton.disabled = radioSwitching;
+        }
+
+        function toggleAutoTune() {
+            if (!lastState || !lastState.radio || radioSwitching) { return; }
+            var radio = lastState.radio;
+            radioSwitching = true;
+            radioButton.disabled = true;
+
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', baseUrl() + '/api/radio/autotune', true);
+            xhr.setRequestHeader('X-StormATC', '1');
+            xhr.timeout = 5000;
+            function done(ok, enabled) {
+                radioSwitching = false;
+                if (ok && lastState && lastState.radio) { lastState.radio.autoTune = enabled; }
+                if (!ok) { bridgeLine.textContent = radio.failed; }
+                renderRadio(lastState);
+            }
+            xhr.onload = function () {
+                var enabled = false;
+                var ok = xhr.status === 200;
+                try { enabled = JSON.parse(xhr.responseText).autoTune === true; } catch (e) { ok = false; }
+                done(ok, enabled);
+            };
+            xhr.onerror = function () { done(false, radio.autoTune); };
+            xhr.ontimeout = function () { done(false, radio.autoTune); };
+            xhr.send(radio.autoTune ? 'off' : 'on');
+        }
+
         function showVoiceMessage(text) {
             voiceMessage.textContent = text;
             if (messageTimer) { window.clearTimeout(messageTimer); }
@@ -1689,6 +1734,7 @@ var StormAtcPanel = (function () {
             renderDialogue(state);
             renderSuggestion(state);
             renderVoice(state);
+            renderRadio(state);
             // A new message must not throw the pilot back to the top of the list being read.
             var readingAt = phraseologyPane.scrollTop;
             renderPhraseology(state);
@@ -1739,6 +1785,7 @@ var StormAtcPanel = (function () {
         smaller.onclick = function () { setScale(scale - 0.15); };
         bigger.onclick = function () { setScale(scale + 0.15); };
         rejectButton.onclick = rejectVoice;
+        radioButton.onclick = toggleAutoTune;
         tabDialogue.onclick = function () { showTab('dialogue'); };
         tabPhraseology.onclick = function () { showTab('phraseology'); };
         tabCharts.onclick = function () { showTab('charts'); };

@@ -458,6 +458,13 @@ public sealed class ToolbarPanelOptions
     /// example of the next call). It is a training aid: turn it off to fly without it.
     /// </summary>
     public bool ShowSuggestedReply { get; init; } = true;
+
+    /// <summary>
+    /// When true, StormATC tunes COM1 to each new controller's frequency as the controller changes (the
+    /// hand-off from Ground to Tower, then Departure…), instead of leaving it to the pilot. The pilot
+    /// turns it on and off from the panel in the simulator.
+    /// </summary>
+    public bool AutoTuneRadio { get; init; } = true;
 }
 
 /// <summary>Bringing the flight plan made in the simulator into StormATC.</summary>

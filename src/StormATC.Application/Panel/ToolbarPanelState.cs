@@ -27,6 +27,7 @@ namespace StormATC.Application.Panel;
 /// <param name="Destination">The destination aerodrome of the flight plan, or empty.</param>
 /// <param name="Military">The military page, in a CAM regime; null otherwise.</param>
 /// <param name="Suggestion">What the pilot has to say next; null when the option is off.</param>
+/// <param name="Radio">The radio auto-tune switch; null when StormATC cannot tune the radio.</param>
 public sealed record ToolbarPanelState(
     string Language,
     string Callsign,
@@ -42,7 +43,16 @@ public sealed record ToolbarPanelState(
     string Departure = "",
     string Destination = "",
     ToolbarPanelMilitary? Military = null,
-    ToolbarPanelSuggestion? Suggestion = null);
+    ToolbarPanelSuggestion? Suggestion = null,
+    ToolbarPanelRadio? Radio = null);
+
+/// <summary>The radio auto-tune switch of the panel.</summary>
+/// <param name="AutoTune">True while StormATC tunes COM1 to each new controller.</param>
+/// <param name="Title">The label of the switch.</param>
+/// <param name="On">The state text when it is on.</param>
+/// <param name="Off">The state text when it is off.</param>
+/// <param name="Failed">Shown when the change could not be made.</param>
+public sealed record ToolbarPanelRadio(bool AutoTune, string Title, string On, string Off, string Failed);
 
 /// <summary>What the pilot has to say next, shown under the dialogue when the option is on.</summary>
 /// <param name="Heading">The label above it ("À dire", "What to say").</param>
@@ -292,11 +302,13 @@ public static class ToolbarPanelStateBuilder
     /// <param name="voice">The controller voice that spoke last, when the engine reports one.</param>
     /// <param name="profile">The VFR profile of the aerodrome the flight is at, when loaded: the base's frequencies.</param>
     /// <param name="showSuggestion">True to include what the pilot has to say next.</param>
+    /// <param name="autoTune">The state of the radio auto-tune switch, or null when there is none.</param>
     public static ToolbarPanelState Build(
         AtcSession session,
         SpokenVoice? voice = null,
         VfrAerodromeProfile? profile = null,
-        bool showSuggestion = false)
+        bool showSuggestion = false,
+        bool? autoTune = null)
     {
         ArgumentNullException.ThrowIfNull(session);
 
@@ -353,7 +365,22 @@ public static class ToolbarPanelStateBuilder
             session.FlightPlan?.DepartureIcao ?? string.Empty,
             session.FlightPlan?.DestinationIcao ?? string.Empty,
             BuildMilitary(session, spoken, french, profile),
-            showSuggestion ? BuildSuggestion(session, french) : null);
+            showSuggestion ? BuildSuggestion(session, french) : null,
+            autoTune is bool tuning
+                ? french
+                    ? new ToolbarPanelRadio(
+                        tuning,
+                        "Radio auto",
+                        "activée : COM1 suit le contrôleur",
+                        "désactivée : réglez COM1 vous-même",
+                        "Le réglage n'a pas pu être changé.")
+                    : new ToolbarPanelRadio(
+                        tuning,
+                        "Auto-tune radio",
+                        "on: COM1 follows the controller",
+                        "off: tune COM1 yourself",
+                        "The setting could not be changed.")
+                : null);
     }
 
     private static ToolbarPanelSuggestion BuildSuggestion(AtcSession session, bool french)
