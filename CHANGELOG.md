@@ -5,6 +5,8 @@ public releases.
 
 ## Unreleased
 
+## 0.33.0 - 2026-12-24
+
 ### Added
 
 - **Flight tab in the in-simulator panel**: load a flight plan without leaving the cockpit (the simulator's plan, the recent
