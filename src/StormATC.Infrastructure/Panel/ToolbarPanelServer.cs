@@ -38,6 +38,15 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
     /// <summary>Turns the radio auto-tune on or off: <c>POST</c> with <c>on</c> or <c>off</c> as the body.</summary>
     public const string AutoTunePath = "/api/radio/autotune";
 
+    /// <summary>The flight tab: the plan in use, the plan files and the frequencies.</summary>
+    public const string FlightDeskPath = "/api/flight";
+
+    /// <summary>Tunes COM1: <c>POST</c> with the frequency in MHz as the body.</summary>
+    public const string TunePath = "/api/radio/tune";
+
+    /// <summary>Loads a flight plan: <c>POST</c> with <c>{"source":"simulator|simbrief|file","id":"…"}</c>.</summary>
+    public const string LoadPlanPath = "/api/flightplan/load";
+
     /// <summary>The address of the chart list, and of the pages of each chart under it.</summary>
     public const string ChartsPath = "/api/charts";
 
@@ -72,6 +81,7 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
     private readonly string _panelDirectory;
     private readonly IVoiceRejection? _voices;
     private readonly IRadioAutoTune? _autoTune;
+    private readonly IPanelFlightDesk? _desk;
     private readonly ISimRouteReceiver? _routes;
     private readonly IVacChartLibrary? _charts;
     private readonly IMapService? _map;
@@ -89,6 +99,7 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
     /// <param name="charts">The charts the pilot put in the charts folder; null when the panel shows none.</param>
     /// <param name="map">The map of the map tab (flight plan, aircraft, airspaces, tiles); null when the panel has none.</param>
     /// <param name="autoTune">The radio auto-tune switch; null when the panel has none.</param>
+    /// <param name="desk">Loads flight plans and tunes the radio for the flight tab; null when the panel has none.</param>
     public ToolbarPanelServer(
         IToolbarPanelStateSource state,
         IOptions<ToolbarPanelOptions> options,
@@ -98,8 +109,10 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
         ISimRouteReceiver? routes = null,
         IVacChartLibrary? charts = null,
         IMapService? map = null,
-        IRadioAutoTune? autoTune = null)
+        IRadioAutoTune? autoTune = null,
+        IPanelFlightDesk? desk = null)
     {
+        _desk = desk;
         _autoTune = autoTune;
         _map = map;
         _charts = charts;
@@ -257,6 +270,12 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
                 return;
             }
 
+            if (method == "POST" && path is TunePath or LoadPlanPath)
+            {
+                await ServeDeskActionAsync(context, path, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+
             if (method == "POST" && path == FlightPlanPath)
             {
                 await ReceiveRouteAsync(context, cancellationToken).ConfigureAwait(false);
@@ -289,6 +308,14 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
 
             switch (path)
             {
+                case FlightDeskPath when _desk is not null:
+                    await WriteAsync(
+                        response,
+                        "application/json; charset=utf-8",
+                        JsonSerializer.SerializeToUtf8Bytes(await _desk.GetAsync(cancellationToken).ConfigureAwait(false), Json),
+                        cancellationToken).ConfigureAwait(false);
+                    return;
+
                 case "/api/state":
                     await WriteAsync(
                         response,
@@ -464,6 +491,67 @@ public sealed class ToolbarPanelServer : IHostedService, IDisposable
 
     private static bool TryDegrees(string? text, out double value) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
+
+    /// <summary>A button of the flight tab: tune a frequency, or load a flight plan.</summary>
+    private async Task ServeDeskActionAsync(HttpListenerContext context, string path, CancellationToken cancellationToken)
+    {
+        HttpListenerResponse response = context.Response;
+
+        if (!IsFromThePanel(context.Request))
+        {
+            LogRefused(context.Request);
+            response.StatusCode = (int)HttpStatusCode.Forbidden;
+            return;
+        }
+
+        if (_desk is null || context.Request.ContentLength64 > 256)
+        {
+            response.StatusCode = (int)HttpStatusCode.NotFound;
+            return;
+        }
+
+        string body;
+        using (var reader = new StreamReader(context.Request.InputStream, System.Text.Encoding.UTF8))
+        {
+            body = (await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false)).Trim();
+        }
+
+        PanelActionResult result;
+        if (path == TunePath)
+        {
+            if (!decimal.TryParse(body.Trim('"'), NumberStyles.Number, CultureInfo.InvariantCulture, out decimal megahertz))
+            {
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                return;
+            }
+
+            result = await _desk.TuneAsync(megahertz, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            string? source;
+            string? id;
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(body);
+                source = document.RootElement.TryGetProperty("source", out JsonElement from) ? from.GetString() : null;
+                id = document.RootElement.TryGetProperty("id", out JsonElement which) ? which.GetString() : null;
+            }
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+            {
+                response.StatusCode = (int)HttpStatusCode.BadRequest;
+                return;
+            }
+
+            result = await _desk.LoadPlanAsync(source ?? string.Empty, id, cancellationToken).ConfigureAwait(false);
+        }
+
+        await WriteAsync(
+            response,
+            "application/json; charset=utf-8",
+            JsonSerializer.SerializeToUtf8Bytes(result, Json),
+            cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>The panel's radio switch: <c>on</c> or <c>off</c> in the body, answered with the state now.</summary>
     private async Task SetAutoTuneAsync(HttpListenerContext context, CancellationToken cancellationToken)

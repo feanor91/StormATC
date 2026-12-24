@@ -165,6 +165,7 @@ public sealed record ToolbarPanelStage(string Key, string Title, IReadOnlyList<P
 /// <param name="RejectFailed">Shown when the voice could not be set aside.</param>
 /// <param name="Charts">The charts tab and its labels.</param>
 /// <param name="Map">The map tab and its labels.</param>
+/// <param name="Flight">Title of the flight tab (flight plan and frequencies).</param>
 public sealed record ToolbarPanelLabels(
     string TabDialogue,
     string TabPhraseology,
@@ -185,7 +186,8 @@ public sealed record ToolbarPanelLabels(
     string NoVoiceYet = "",
     string RejectFailed = "",
     ToolbarPanelChartLabels? Charts = null,
-    ToolbarPanelMapLabels? Map = null);
+    ToolbarPanelMapLabels? Map = null,
+    string Flight = "");
 
 /// <summary>The texts of the map tab (the flight plan, the airspaces and the aircraft).</summary>
 /// <param name="Tab">Title of the tab.</param>
@@ -543,7 +545,8 @@ public static class ToolbarPanelStateBuilder
                 "Cercles",
                 "Trace",
                 "Texte −",
-                "Texte +"))
+                "Texte +"),
+            "Vol")
         : new ToolbarPanelLabels(
             "ATC dialogue",
             "Phraseology",
@@ -613,5 +616,6 @@ public static class ToolbarPanelStateBuilder
                 "Rings",
                 "Track",
                 "Text −",
-                "Text +"));
+                "Text +"),
+            "Flight");
 }

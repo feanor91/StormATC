@@ -5,6 +5,12 @@ public releases.
 
 ## Unreleased
 
+### Added
+
+- **Flight tab in the in-simulator panel**: load a flight plan without leaving the cockpit (the simulator's plan, the recent
+  `.pln` files, or SimBrief when a user ID is set), and tune COM1 by pressing a frequency of the departure or arrival
+  aerodrome, or of flight information in VFR. The base frequencies of the military tab can be pressed too.
+
 ## 0.32.0 - 2026-12-23
 
 ### Added

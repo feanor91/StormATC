@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using StormATC.Application.Panel;
 using StormATC.Application.Sessions;
 using StormATC.Domain;
+using StormATC.Domain.Airports;
 using StormATC.Domain.FlightPlanning;
 using StormATC.Domain.Phraseology;
 using StormATC.Domain.Sessions;
@@ -54,6 +55,28 @@ public class PanelSuggestionAndRegistrationTests
 
         Assert.False(ToolbarPanelStateBuilder.Build(session, autoTune: false).Radio!.AutoTune);
         Assert.Equal("Auto-tune radio", ToolbarPanelStateBuilder.Build(SessionWithPlan(PhraseologyLanguage.English), autoTune: true).Radio!.Title);
+    }
+
+    [Fact]
+    public void The_frequencies_to_press_are_grouped_and_the_one_in_use_is_marked()
+    {
+        AtcSession session = SessionWithPlan() with { CurrentFrequency = Frequency.FromMegahertz(118.700m) };
+        var airport = new AirportData
+        {
+            Icao = "STMR",
+            Name = "Test",
+            ReferencePosition = GeoPosition.Create(45, 2),
+            ElevationFeet = 100,
+            Frequencies = new AirportFrequencies { Ground = Frequency.FromMegahertz(121.900m), Tower = Frequency.FromMegahertz(118.700m) },
+        };
+
+        // The same aerodrome at both ends is listed once.
+        IReadOnlyList<PanelFrequencyGroup> groups = PanelFrequencies.Build(session, [("STMR", airport, null), ("STMR", airport, null)]);
+
+        PanelFrequencyGroup departure = Assert.Single(groups, group => group.Title == "Départ STMR");
+        Assert.Equal(["121.900", "118.700"], departure.Frequencies.Select(item => item.Frequency));
+        Assert.Equal("118.700", Assert.Single(departure.Frequencies, item => item.Current).Frequency);
+        Assert.DoesNotContain(groups, group => group.Title == "En cours");
     }
 
     [Fact]

@@ -71,7 +71,7 @@ var StormAtcPanel = (function () {
         options = options || {};
         var scale = parseFloat(storageGet('stormatc.scale')) || 1.2;
         var savedTab = storageGet('stormatc.tab');
-        var tab = savedTab === 'phraseology' || savedTab === 'charts' || savedTab === 'map' || savedTab === 'military' ? savedTab : 'dialogue';
+        var tab = savedTab === 'phraseology' || savedTab === 'charts' || savedTab === 'map' || savedTab === 'military' || savedTab === 'flight' ? savedTab : 'dialogue';
         var timer = null;
         var stopped = false;
         var lastJson = '';
@@ -106,14 +106,17 @@ var StormAtcPanel = (function () {
         var tabCharts = el('button', 'sa-tab');
         var tabMap = el('button', 'sa-tab');
         var tabMilitary = el('button', 'sa-tab');
+        var tabFlight = el('button', 'sa-tab');
         tabMilitary.style.display = 'none';
         tabMilitary.setAttribute('type', 'button');
         tabDialogue.setAttribute('type', 'button');
         tabPhraseology.setAttribute('type', 'button');
         tabCharts.setAttribute('type', 'button');
         tabMap.setAttribute('type', 'button');
+        tabFlight.setAttribute('type', 'button');
         tabs.appendChild(tabDialogue);
         tabs.appendChild(tabPhraseology);
+        tabs.appendChild(tabFlight);
         tabs.appendChild(tabMap);
         tabs.appendChild(tabCharts);
         tabs.appendChild(tabMilitary);
@@ -129,6 +132,14 @@ var StormAtcPanel = (function () {
         body.appendChild(chartsPane);
         body.appendChild(mapPane);
         body.appendChild(militaryPane);
+        var flightPane = el('div', 'sa-pane sa-flight');
+        body.appendChild(flightPane);
+        var militaryShown = '';
+        var deskState = null;
+        var deskShown = '';
+        var deskBusy = false;
+        var deskMessage = '';
+        var deskTimer = null;
 
         // Under the conversation: which voice spoke last, and the button to set it aside.
         var voiceBar = el('div', 'sa-voicebar');
@@ -217,6 +228,13 @@ var StormAtcPanel = (function () {
             chartsPane.style.display = name === 'charts' ? 'flex' : 'none';
             mapPane.style.display = name === 'map' ? 'flex' : 'none';
             militaryPane.style.display = name === 'military' ? 'block' : 'none';
+            flightPane.style.display = name === 'flight' ? 'block' : 'none';
+            tabFlight.className = 'sa-tab' + (name === 'flight' ? ' sa-active' : '');
+            if (deskTimer) { window.clearInterval(deskTimer); deskTimer = null; }
+            if (name === 'flight') {
+                loadDesk();
+                deskTimer = window.setInterval(loadDesk, 3000);
+            }
             tabMilitary.className = 'sa-tab' + (name === 'military' ? ' sa-active' : '');
             tabDialogue.className = 'sa-tab' + (name === 'dialogue' ? ' sa-active' : '');
             tabPhraseology.className = 'sa-tab' + (name === 'phraseology' ? ' sa-active' : '');
@@ -1586,6 +1604,10 @@ var StormAtcPanel = (function () {
             tabMilitary.style.display = '';
             tabMilitary.textContent = m.labels.tab;
             if (tab !== 'military') { return; }
+            // Rebuilt only on a change, so that a press on a frequency is not lost under the finger.
+            var shown = JSON.stringify(m);
+            if (shown === militaryShown && militaryPane.firstChild) { return; }
+            militaryShown = shown;
 
             var readingAt = militaryPane.scrollTop;
             clear(militaryPane);
@@ -1605,7 +1627,8 @@ var StormAtcPanel = (function () {
                 militaryPane.appendChild(el('div', 'sa-milnote', m.labels.noFrequencies));
             }
             for (var f = 0; f < m.frequencies.length; f++) {
-                var row = el('div', 'sa-freqrow');
+                var row = el('div', 'sa-freqrow sa-tunable');
+                row.onclick = (function (value) { return function () { tuneFrequency(value); }; }(m.frequencies[f].frequency));
                 row.appendChild(el('span', 'sa-freqservice', m.frequencies[f].service));
                 row.appendChild(el('span', 'sa-freqvalue', m.frequencies[f].frequency));
                 if (m.frequencies[f].remark) { row.appendChild(el('span', 'sa-freqremark', m.frequencies[f].remark)); }
@@ -1656,6 +1679,126 @@ var StormAtcPanel = (function () {
             xhr.onerror = function () { done(false, radio.autoTune); };
             xhr.ontimeout = function () { done(false, radio.autoTune); };
             xhr.send(radio.autoTune ? 'off' : 'on');
+        }
+
+        // The flight tab: load a flight plan, and press a frequency to tune it.
+        function loadDesk() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', baseUrl() + '/api/flight', true);
+            xhr.timeout = 5000;
+            xhr.onload = function () {
+                if (xhr.status !== 200) { return; }
+                try { deskState = JSON.parse(xhr.responseText); } catch (e) { return; }
+                renderDesk();
+            };
+            xhr.send();
+        }
+
+        function sendDesk(path, body, done) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', baseUrl() + path, true);
+            xhr.setRequestHeader('X-StormATC', '1');
+            // A SimBrief import goes to the Internet.
+            xhr.timeout = 45000;
+            var failed = { ok: false, message: '' };
+            xhr.onload = function () {
+                var result = failed;
+                if (xhr.status === 200) {
+                    try { result = JSON.parse(xhr.responseText); } catch (e) { result = failed; }
+                }
+                done(result);
+            };
+            xhr.onerror = function () { done(failed); };
+            xhr.ontimeout = function () { done(failed); };
+            xhr.send(body);
+        }
+
+        function tuneFrequency(frequency) {
+            var labels = deskState && deskState.labels;
+            sendDesk('/api/radio/tune', frequency, function (result) {
+                var text = labels ? (result.ok ? labels.tuned.replace('{0}', frequency) : labels.failed) : '';
+                deskMessage = text;
+                bridgeLine.textContent = text;
+                if (tab === 'flight') { loadDesk(); renderDesk(true); }
+            });
+        }
+
+        function loadPlan(source, id) {
+            if (deskBusy || !deskState) { return; }
+            var labels = deskState.labels;
+            deskBusy = true;
+            deskMessage = labels.loading;
+            renderDesk(true);
+            var request = { source: source };
+            if (id) { request.id = id; }
+            sendDesk('/api/flightplan/load', JSON.stringify(request), function (result) {
+                deskBusy = false;
+                deskMessage = result.message || (result.ok ? '' : labels.failed);
+                renderDesk(true);
+                loadDesk();
+            });
+        }
+
+        function deskButton(className, text, action) {
+            var button = el('button', className, text);
+            button.setAttribute('type', 'button');
+            button.disabled = deskBusy;
+            button.onclick = action;
+            return button;
+        }
+
+        function planFileButton(file) {
+            var button = deskButton('sa-deskfile', null, function () { loadPlan('file', file.id); });
+            button.appendChild(el('div', 'sa-deskfile-name', file.name));
+            button.appendChild(el('div', 'sa-deskfile-detail', file.detail));
+            return button;
+        }
+
+        function frequencyButton(item) {
+            var button = el('button', 'sa-freqbtn' + (item.current ? ' sa-current' : ''));
+            button.setAttribute('type', 'button');
+            button.onclick = function () { tuneFrequency(item.frequency); };
+            button.appendChild(el('span', 'sa-freqbtn-service', item.service + (item.remark ? ' (' + item.remark + ')' : '')));
+            button.appendChild(el('span', 'sa-freqbtn-value', item.frequency));
+            return button;
+        }
+
+        // Rebuilt only when something changed: a rebuild between the press and the release of a
+        // button would lose the press.
+        function renderDesk(force) {
+            if (!deskState) { return; }
+            var shown = JSON.stringify(deskState);
+            if (!force && shown === deskShown) { return; }
+            deskShown = shown;
+
+            var labels = deskState.labels;
+            var readingAt = flightPane.scrollTop;
+            clear(flightPane);
+            var i, j;
+
+            flightPane.appendChild(el('div', 'sa-desktitle', labels.plan));
+            flightPane.appendChild(el('div', 'sa-deskplan', deskState.plan || labels.noPlan));
+            flightPane.appendChild(deskButton('sa-deskbtn', labels.fromSimulator, function () { loadPlan('simulator'); }));
+            if (deskState.simBrief) {
+                flightPane.appendChild(deskButton('sa-deskbtn', labels.fromSimBrief, function () { loadPlan('simbrief'); }));
+            }
+            if (deskMessage) { flightPane.appendChild(el('div', 'sa-deskmsg', deskMessage)); }
+
+            flightPane.appendChild(el('div', 'sa-desksub', labels.files));
+            if (!deskState.files.length) { flightPane.appendChild(el('div', 'sa-deskhint', labels.noFiles)); }
+            for (i = 0; i < deskState.files.length; i++) {
+                flightPane.appendChild(planFileButton(deskState.files[i]));
+            }
+
+            flightPane.appendChild(el('div', 'sa-desktitle', labels.frequencies));
+            flightPane.appendChild(el('div', 'sa-deskhint', deskState.groups.length ? labels.tuneHint : labels.noFrequencies));
+            for (i = 0; i < deskState.groups.length; i++) {
+                flightPane.appendChild(el('div', 'sa-desksub', deskState.groups[i].title));
+                for (j = 0; j < deskState.groups[i].frequencies.length; j++) {
+                    flightPane.appendChild(frequencyButton(deskState.groups[i].frequencies[j]));
+                }
+            }
+            flightPane.scrollTop = readingAt;
         }
 
         function showVoiceMessage(text) {
@@ -1719,6 +1862,7 @@ var StormAtcPanel = (function () {
             if (options.onState) { options.onState(state); }
             tabDialogue.textContent = state.labels.tabDialogue;
             tabPhraseology.textContent = state.labels.tabPhraseology;
+            tabFlight.textContent = state.labels.flight || 'Vol';
             if (state.labels.charts) {
                 chartLabels = state.labels.charts;
                 tabCharts.textContent = state.labels.charts.tab;
@@ -1785,6 +1929,7 @@ var StormAtcPanel = (function () {
         smaller.onclick = function () { setScale(scale - 0.15); };
         bigger.onclick = function () { setScale(scale + 0.15); };
         rejectButton.onclick = rejectVoice;
+        tabFlight.onclick = function () { showTab('flight'); };
         radioButton.onclick = toggleAutoTune;
         tabDialogue.onclick = function () { showTab('dialogue'); };
         tabPhraseology.onclick = function () { showTab('phraseology'); };

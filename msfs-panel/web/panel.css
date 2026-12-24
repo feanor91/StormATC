@@ -139,6 +139,35 @@
 .sa-radiobtn.sa-on { background: #1f5a3a; border-color: #3fa66f; color: #ffffff; }
 .sa-radiobtn:disabled { opacity: 0.6; }
 
+/* The flight tab: large buttons, since they are pressed with a VR controller or a finger. */
+.sa-desktitle { font-size: 1.05em; font-weight: 700; margin: 0.6em 0 0.3em; }
+.sa-desksub { font-size: 0.85em; color: #9fb3c8; margin: 0.6em 0 0.3em; }
+.sa-deskplan { margin-bottom: 0.4em; color: #ffd166; word-wrap: break-word; }
+.sa-deskhint { font-size: 0.8em; color: #7f93a8; }
+.sa-deskmsg { font-size: 0.85em; color: #ffd166; margin: 0.3em 0; word-wrap: break-word; }
+.sa-deskbtn, .sa-deskfile, .sa-freqbtn {
+    display: block;
+    width: 100%;
+    min-height: 2.8em;
+    margin-bottom: 0.35em;
+    padding: 0.3em 0.6em;
+    border: 1px solid #34475a;
+    border-radius: 0.5em;
+    background: #1f2a35;
+    color: #ffffff;
+    font-size: 1em;
+    text-align: left;
+}
+.sa-deskbtn { font-weight: 700; text-align: center; }
+.sa-deskbtn:active, .sa-deskfile:active, .sa-freqbtn:active { background: #35506b; }
+.sa-deskbtn:disabled, .sa-deskfile:disabled { opacity: 0.6; }
+.sa-deskfile-name { word-wrap: break-word; }
+.sa-deskfile-detail { font-size: 0.8em; color: #9fb3c8; }
+.sa-freqbtn { display: flex; align-items: center; justify-content: space-between; }
+.sa-freqbtn-service { margin-right: 0.6em; }
+.sa-freqbtn-value { font-weight: 700; font-size: 1.15em; white-space: nowrap; }
+.sa-freqbtn.sa-current { background: #1f5a3a; border-color: #3fa66f; }
+
 /* The charts: a list of the PDFs in StormATC's folder, then one page at a time. */
 .sa-charts { flex-direction: column; padding: 0; overflow: hidden; }
 .sa-chartlist { flex: 1 1 auto; overflow-y: auto; padding: 0.6em; }
@@ -216,3 +245,4 @@
 .sa-btn.sa-on { background: #2c6bb0; border-color: #4aa3ff; color: #ffffff; }
 .sa-mapstyle { margin: 0.2em 0 0.2em 0.3em; padding: 0 0.4em; min-height: 2em; border-radius: 0.4em; border: 1px solid #34475a; background: #1b2a3a; color: #e6eef7; font-size: 0.9em; max-width: 14em; }
 .sa-mapstyle option:disabled { color: #6f8196; }
+.sa-tunable:active { background: #35506b; }

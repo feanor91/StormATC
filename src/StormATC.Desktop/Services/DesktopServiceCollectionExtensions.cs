@@ -30,6 +30,7 @@ public static class DesktopServiceCollectionExtensions
         services.AddSingleton<IRadioAutoTune>(sp => sp.GetRequiredService<RadioAutoTuneService>());
         services.AddSingleton<StormATC.Application.Charts.IVacPageRenderer, WindowsPdfPageRenderer>();
         services.AddSingleton<SimFlightPlanService>();
+        services.AddSingleton<StormATC.Application.Panel.IPanelFlightDesk, PanelFlightDeskService>();
         services.AddSingleton<ISimRouteReceiver>(sp => sp.GetRequiredService<SimFlightPlanService>());
         services.AddSingleton<CloseWithMsfsService>();
         services.AddSingleton<AtisBroadcastService>();

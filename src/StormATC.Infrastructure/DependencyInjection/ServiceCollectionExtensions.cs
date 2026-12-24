@@ -168,7 +168,8 @@ public static class ServiceCollectionExtensions
             sp.GetService<ISimRouteReceiver>(),
             sp.GetService<IVacChartLibrary>(),
             sp.GetService<StormATC.Application.Map.IMapService>(),
-            sp.GetService<IRadioAutoTune>()));
+            sp.GetService<IRadioAutoTune>(),
+            sp.GetService<IPanelFlightDesk>()));
         services.AddSingleton<IHostedService>(sp => sp.GetRequiredService<ToolbarPanelServer>());
         services.AddSingleton<RadioActivityState>();
 
